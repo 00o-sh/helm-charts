@@ -32,18 +32,26 @@ export default defineConfig({
               {
                 label: "Values reference",
                 collapsed: true,
-                autogenerate: {
-                  directory: "app-template/reference",
-                  collapsed: true,
-                },
+                items: [
+                  {
+                    autogenerate: {
+                      directory: "app-template/reference",
+                      collapsed: true,
+                    },
+                  },
+                ],
               },
               {
                 label: "How to...",
-                autogenerate: { directory: "app-template/howto" },
+                items: [
+                  { autogenerate: { directory: "app-template/howto" } },
+                ],
               },
               {
                 label: "Examples",
-                autogenerate: { directory: "app-template/examples" },
+                items: [
+                  { autogenerate: { directory: "app-template/examples" } },
+                ],
               },
               {
                 label: "Upgrade instructions",
