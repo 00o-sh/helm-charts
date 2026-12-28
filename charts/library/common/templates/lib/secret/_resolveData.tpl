@@ -4,13 +4,14 @@ Resolve Secret data once so the manifest and pod checksum use the same values.
 {{- define "bjw-s.common.lib.secret.resolveData" -}}
   {{- $rootContext := .rootContext -}}
   {{- $secretObject := .secretObject -}}
+  {{- $field := .field | default "data" -}}
   {{- $cache := $rootContext.ResolvedSecretData | default dict -}}
-  {{- $cacheKey := printf "%s/%s" $rootContext.Release.Namespace $secretObject.name -}}
+  {{- $cacheKey := printf "%s/%s/%s" $rootContext.Release.Namespace $secretObject.name $field -}}
   {{- if not (hasKey $cache $cacheKey) -}}
     {{- $data := dict -}}
     {{- $existingData := dict -}}
     {{- $lookedUp := false -}}
-    {{- range $key, $entry := $secretObject.data -}}
+    {{- range $key, $entry := index $secretObject $field -}}
       {{- if kindIs "map" $entry -}}
         {{- $reuse := and $entry.preferExistingSecret $rootContext.Release.IsUpgrade -}}
         {{- if and $reuse (not $lookedUp) -}}
@@ -24,9 +25,19 @@ Resolve Secret data once so the manifest and pod checksum use the same values.
           {{- $lookedUp = true -}}
         {{- end -}}
         {{- if and $reuse (hasKey $existingData $key) -}}
-          {{- $_ := set $data $key (index $existingData $key) -}}
+          {{- $value := index $existingData $key -}}
+          {{- if eq $field "stringData" -}}
+            {{- $value = b64dec $value -}}
+          {{- end -}}
+          {{- $_ := set $data $key $value -}}
         {{- else -}}
-          {{- $_ := set $data $key (tpl $entry.value $rootContext) -}}
+          {{- $settings := $rootContext.TemplateRendering | default dict -}}
+          {{- $fallback := include "bjw-s.common.values.evaluateTemplate" (dict
+            "rootContext" $rootContext "value" $entry.value
+            "path" (list "secrets" $secretObject.identifier $field $key "value")
+            "passes" (dig "passes" 1 $settings) "excludePaths" (dig "excludePaths" list $settings)
+          ) | fromJson -}}
+          {{- $_ := set $data $key $fallback.value -}}
         {{- end -}}
       {{- else -}}
         {{- $_ := set $data $key $entry -}}
