@@ -5,8 +5,15 @@ import { merge } from "allof-merge";
 type Schema = Record<string, any>;
 const INDENT = 20;
 
+// allof-merge leaves an allOf entry with "unevaluatedProperties" unmerged, which
+// would hide its properties. The keyword only matters for validation.
+function dropUnevaluated(s: Schema): Schema {
+  const { unevaluatedProperties: _, ...rest } = s;
+  return rest.allOf ? { ...rest, allOf: rest.allOf.map(dropUnevaluated) } : rest;
+}
+
 function mergeSchema(s: Schema) {
-  const m = merge(s) as Schema;
+  const m = merge(dropUnevaluated(s)) as Schema;
   return {
     props: (m.properties || {}) as Record<string, Schema>,
     required: new Set<string>(m.required || []),
