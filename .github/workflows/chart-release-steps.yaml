@@ -43,13 +43,13 @@ jobs:
       artifact-name: ${{ steps.artifact-metadata.outputs.artifact_name }}
     steps:
       - name: Checkout source branch
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: src
           persist-credentials: false
 
       - name: Install Mise and required tools
-        uses: jdx/mise-action@1648a7812b9aeae629881980618f079932869151 # v4.0.1
+        uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
         with:
           cache_key: "mise-v1-{{file_hash}}"
           working_directory: src
@@ -69,7 +69,7 @@ jobs:
 
       - name: Format changelog
         id: format-changelog
-        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8.0.0
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           INPUTS_CHANGES: ${{ steps.chart-details.outputs.changes }}
         with:
@@ -242,7 +242,7 @@ jobs:
           echo "staging=$staging" >> "$GITHUB_OUTPUT"
 
       - name: Upload immutable chart artifact
-        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ steps.artifact-metadata.outputs.artifact_name }}
           path: ${{ steps.artifact-metadata.outputs.staging }}
@@ -258,7 +258,7 @@ jobs:
       contents: write
     steps:
       - name: Download run chart candidates
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v7.0.0
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: chart-release-*-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/chart-candidates
@@ -343,7 +343,7 @@ jobs:
           echo "package=$package" >> "$GITHUB_OUTPUT"
           echo "manifest=$manifest" >> "$GITHUB_OUTPUT"
       - name: Checkout gh-pages branch
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: gh-pages
           ref: gh-pages
@@ -400,7 +400,7 @@ jobs:
       id-token: write
     steps:
       - name: Download run chart candidates
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v7.0.0
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: chart-release-*-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/chart-candidates
@@ -479,7 +479,7 @@ jobs:
           [[ "$(awk '/^name:/{print $2; exit}' "$RUNNER_TEMP/chart.yaml")" == "$(jq -r .chartName "$manifest")" ]] || exit 1
           [[ "$(awk '/^version:/{print $2; exit}' "$RUNNER_TEMP/chart.yaml")" == "$(jq -r .chartVersion "$manifest")" ]] || exit 1
       - name: Checkout gh-pages data
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: gh-pages
           ref: gh-pages
@@ -494,13 +494,13 @@ jobs:
           tar --dereference --hard-dereference --directory gh-pages -cf "$RUNNER_TEMP/pages.tar" --exclude=.git --exclude=.github --exclude='.[^/]*' .
           tar -xf "$RUNNER_TEMP/pages.tar" -C "$RUNNER_TEMP/pages"
       - name: Upload GitHub Pages artifact
-        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           name: github-pages
           path: ${{ runner.temp }}/pages
       - name: Deploy GitHub Pages artifact
         id: deployment
-        uses: actions/deploy-pages@cd2ce8fcbc39b97be8ca5fce6e763baed58fa128 # v5.0.0
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
         with:
           artifact_name: github-pages
       - name: Clean up Pages artifact
@@ -520,7 +520,7 @@ jobs:
       contents: write
     steps:
       - name: Download run chart candidates
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v7.0.0
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: chart-release-*-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/chart-candidates
@@ -648,7 +648,7 @@ jobs:
       id-token: write
     steps:
       - name: Download run chart candidates
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v7.0.0
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: chart-release-*-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/chart-candidates
@@ -731,13 +731,13 @@ jobs:
           echo "package=$package" >> "$GITHUB_OUTPUT"
           echo "manifest=$manifest" >> "$GITHUB_OUTPUT"
       - name: Login to OCI Registry
-        uses: docker/login-action@b45d80f862d83dbcd57f89517bcf500b2ab88fb2 # v4.0.0
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ github.token }}
       - name: Install Cosign
-        uses: sigstore/cosign-installer@cad07c2e89fa2edd6e2d7bab4c1aa38e53f76003 # v4.1.1
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
         with:
           cosign-release: v2.6.1
       - name: Push and sign Helm chart

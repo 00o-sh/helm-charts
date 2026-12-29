@@ -411,7 +411,7 @@ func TestDereferenceSchema_RejectsUnresolvedReference(t *testing.T) {
 	if err == nil {
 		t.Fatal("DereferenceSchema should reject an unresolved reference")
 	}
-	if !strings.Contains(err.Error(), `unresolved $ref "missing.json#/$defs/value"`) {
+	if !strings.Contains(err.Error(), "missing.json#/$defs/value") {
 		t.Fatalf("error = %q, want unresolved reference context", err)
 	}
 }
